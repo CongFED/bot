@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// Example Model - Thêm các model khác tại đây
+// ============================================
+
+model User {
+  id        Int      @id @default(autoincrement())
+  telegramId BigInt  @unique @map("telegram_id")
+  username  String?  @db.VarChar(255)
+  firstName String?  @map("first_name") @db.VarChar(255)
+  lastName  String?  @map("last_name") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Customer {
+  id                     Int             @id @default(autoincrement())
+  telegramId             BigInt          @map("telegram_id")
+  fullName               String?         @map("full_name") @db.VarChar(255)
+  cccd                   String?         @map("cccd") @db.VarChar(50)
+  cmnd                   String?         @map("cmnd") @db.VarChar(50)
+  phone                  String?         @db.VarChar(50)
+  email                  String?         @db.VarChar(255)
+  permanentAddress       String?         @map("permanent_address") @db.Text
+  currentAddress         String?         @map("current_address") @db.Text
+  companyName            String?         @map("company_name") @db.VarChar(255)
+  companyAddress         String?         @map("company_address") @db.Text
+  position               String?         @db.VarChar(100)
+  income                 String?         @db.VarChar(100)
+  motherName             String?         @map("mother_name") @db.VarChar(255)
+  
+  // Tham chiếu 1
+  reference1Name         String?         @map("reference_1_name") @db.VarChar(255)
+  reference1Relationship String?         @map("reference_1_relationship") @db.VarChar(100)
+  reference1Phone        String?         @map("reference_1_phone") @db.VarChar(50)
+  
+  // Tham chiếu 2
+  reference2Name         String?         @map("reference_2_name") @db.VarChar(255)
+  reference2Relationship String?         @map("reference_2_relationship") @db.VarChar(100)
+  reference2Phone        String?         @map("reference_2_phone") @db.VarChar(50)
+  
+  createdAt              DateTime        @default(now()) @map("created_at")
+  updatedAt              DateTime        @updatedAt @map("updated_at")
+  images                 CustomerImage[]
+
+  @@map("customers")
+}
+
+model CustomerImage {
+  id             Int      @id @default(autoincrement())
+  customerId     Int      @map("customer_id")
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fileName       String   @map("file_name") @db.VarChar(255)
+  filePath       String   @map("file_path") @db.Text
+  mimeType       String   @map("mime_type") @db.VarChar(100)
+  fileSize       Int      @map("file_size")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("customer_images")
+}
